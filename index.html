@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>The Bennett Suites</title>
+    <style>
+        * { margin: 0; padding: 0; }
+        body { font-family: Arial, sans-serif; background: #fff; color: #000; }
+
+        nav {
+            background-color: #003366;
+            padding: 12px;
+            text-align: center;
+        }
+        nav a {
+            color: #fff;
+            text-decoration: none;
+            margin: 0 15px;
+            font-size: 15px;
+        }
+        nav a:hover { text-decoration: underline; }
+
+        #header {
+            text-align: center;
+            padding: 20px;
+            border-bottom: 2px solid #003366;
+        }
+        #header img { width: 100px; height: auto; }
+        #header h1 { color: #003366; margin-top: 8px; font-size: 26px; }
+        #header p  { margin-top: 4px; color: #333; }
+
+        .section {
+            padding: 20px 40px;
+            border-bottom: 1px solid #ddd;
+        }
+        .section h2 { color: #003366; margin-bottom: 12px; }
+
+        label { display: block; margin-top: 10px; font-weight: bold; }
+        input, select {
+            padding: 6px;
+            margin-top: 4px;
+            width: 260px;
+            font-size: 14px;
+            border: 1px solid #999;
+        }
+        button {
+            margin-top: 14px;
+            padding: 8px 20px;
+            background-color: #003366;
+            color: #fff;
+            border: none;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        button:hover { background-color: #005599; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { border: 1px solid #000; padding: 8px; text-align: left; font-size: 14px; }
+        th { background-color: #003366; color: #fff; }
+        tr:nth-child(even) { background-color: #f5f5f5; }
+
+        .msg {
+            margin-top: 12px;
+            padding: 10px;
+            border: 1px solid #999;
+            background-color: #f0f0f0;
+            display: none;
+        }
+        .success { border-color: #006600; background-color: #e6ffe6; color: #006600; }
+        .error   { border-color: #cc0000; background-color: #ffe6e6; color: #cc0000; }
+
+        #about {
+            text-align: center;
+            padding: 25px;
+            background-color: #f5f5f5;
+        }
+        #about p { margin: 5px 0; }
+    </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+    <a href="#home">Home</a>
+    <a href="#rooms">View Rooms</a>
+    <a href="#booking">Book Room</a>
+    <a href="#view-bookings">All Bookings</a>
+    <a href="#billing">Billing</a>
+    <a href="#checkout">Checkout</a>
+    <a href="#about">About</a>
+</nav>
+
+<!-- HOME -->
+<div id="home">
+    <div id="header">
+        <img src="hotel-logo.webp" alt="Bennett University Logo">
+        <h1>The Bennett Suites</h1>
+        <p>Welcome to The Bennett Suites — Comfort You Deserve</p>
+        <p>Plot Nos 8-11, TechZone 2, Greater Noida, Uttar Pradesh 201310</p>
+        <p style="margin-top:8px; color:#003366; font-weight:bold;">
+            Connected to Java Backend on port 8080
+        </p>
+    </div>
+</div>
+
+<!-- VIEW ROOMS -->
+<div id="rooms" class="section">
+    <h2>Available Rooms</h2>
+    <button onclick="loadRooms()">Refresh Rooms</button>
+    <table style="margin-top:12px;">
+        <thead>
+            <tr>
+                <th>Room No</th>
+                <th>Type</th>
+                <th>Price / Night</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody id="rooms-body">
+            <tr><td colspan="4" style="color:#666;">Click Refresh Rooms to load.</td></tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- BOOK ROOM -->
+<div id="booking" class="section">
+    <h2>Book a Room</h2>
+
+    <label>Guest Name:</label>
+    <input type="text" id="guest-name" placeholder="Enter guest name">
+
+    <label>Phone Number:</label>
+    <input type="text" id="phone" placeholder="10-digit phone number">
+
+    <label>Room Type:</label>
+    <select id="room-type">
+        <option value="Single">Single (Rs.1000/night)</option>
+        <option value="Double">Double (Rs.2000/night)</option>
+        <option value="Suite">Suite (Rs.5000/night)</option>
+    </select>
+
+    <label>Number of Days:</label>
+    <input type="number" id="days" placeholder="Enter days" min="1">
+
+    <br>
+    <button onclick="bookRoom()">Book Now</button>
+    <div id="book-msg" class="msg"></div>
+</div>
+
+<!-- VIEW ALL BOOKINGS -->
+<div id="view-bookings" class="section">
+    <h2>All Bookings</h2>
+    <button onclick="loadBookings()">Refresh Bookings</button>
+    <table style="margin-top:12px;">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Guest Name</th>
+                <th>Phone</th>
+                <th>Room No</th>
+                <th>Type</th>
+                <th>Days</th>
+                <th>Total Bill</th>
+            </tr>
+        </thead>
+        <tbody id="bookings-body">
+            <tr><td colspan="7" style="color:#666;">Click Refresh Bookings to load.</td></tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- BILLING -->
+<div id="billing" class="section">
+    <h2>Generate Bill</h2>
+    <label>Enter Booking ID:</label>
+    <input type="number" id="bill-id" placeholder="Enter booking ID">
+    <br>
+    <button onclick="generateBill()">Get Bill</button>
+    <div id="bill-msg" class="msg"></div>
+</div>
+
+<!-- CHECKOUT -->
+<div id="checkout" class="section">
+    <h2>Checkout</h2>
+    <label>Enter Booking ID:</label>
+    <input type="number" id="checkout-id" placeholder="Enter booking ID">
+    <br>
+    <button onclick="doCheckout()">Checkout</button>
+    <div id="checkout-msg" class="msg"></div>
+</div>
+
+<!-- ABOUT -->
+<div id="about">
+    <h2 style="color:#003366; margin-bottom:10px;">About This Project</h2>
+    <p><strong>Created by:</strong></p>
+    <p>Hardik Yogeshwar Bhoyar</p>
+    <p>Aman Jha</p>
+    <p>Sarthak Amol Bhoyar</p>
+    <br>
+    <p><em>Bennett University &nbsp;|&nbsp; B.Tech CSE &nbsp;|&nbsp; Java Programming Lab Project</em></p>
+</div>
+
+<!-- JAVASCRIPT - connects to Java backend -->
+<script>
+    var BASE = "http://localhost:8080";
+
+    // Show a message box
+    function showMsg(id, text, isSuccess) {
+        var el = document.getElementById(id);
+        el.textContent = text;
+        el.className = "msg " + (isSuccess ? "success" : "error");
+        el.style.display = "block";
+    }
+
+    // 1. Load all rooms from Java backend
+    function loadRooms() {
+        fetch(BASE + "/rooms")
+            .then(function(res) { return res.json(); })
+            .then(function(data) {
+                var tbody = document.getElementById("rooms-body");
+                tbody.innerHTML = "";
+                for (var i = 0; i < data.length; i++) {
+                    var r = data[i];
+                    var status = r.isBooked ? "Booked" : "Available";
+                    var color  = r.isBooked ? "#cc0000" : "#006600";
+                    tbody.innerHTML +=
+                        "<tr>" +
+                        "<td>" + r.roomNumber + "</td>" +
+                        "<td>" + r.roomType + "</td>" +
+                        "<td>Rs." + r.pricePerNight + "</td>" +
+                        "<td style='color:" + color + "; font-weight:bold;'>" + status + "</td>" +
+                        "</tr>";
+                }
+            })
+            .catch(function() {
+                document.getElementById("rooms-body").innerHTML =
+                    "<tr><td colspan='4' style='color:red;'>Cannot connect to Java server. Make sure it is running.</td></tr>";
+            });
+    }
+
+    // 2. Book a room — sends data to Java backend
+    function bookRoom() {
+        var name     = document.getElementById("guest-name").value.trim();
+        var phone    = document.getElementById("phone").value.trim();
+        var roomType = document.getElementById("room-type").value;
+        var days     = document.getElementById("days").value;
+
+        // Basic frontend validation
+        if (name === "" || phone === "" || days === "" || days <= 0) {
+            showMsg("book-msg", "Please fill all fields correctly.", false); return;
+        }
+        if (phone.length !== 10 || isNaN(phone)) {
+            showMsg("book-msg", "Enter a valid 10-digit phone number.", false); return;
+        }
+
+        // Send POST request to Java
+        var body = "guestName=" + encodeURIComponent(name) +
+                   "&phone=" + encodeURIComponent(phone) +
+                   "&roomType=" + encodeURIComponent(roomType) +
+                   "&days=" + encodeURIComponent(days);
+
+        fetch(BASE + "/book", {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: body
+        })
+        .then(function(res) { return res.json(); })
+        .then(function(data) {
+            if (data.error) {
+                showMsg("book-msg", "Error: " + data.error, false);
+            } else {
+                showMsg("book-msg",
+                    "Booking successful! Booking ID: " + data.bookingId +
+                    " | Room No: " + data.roomNumber +
+                    " | Total Bill: Rs." + data.totalBill, true);
+                // Clear form
+                document.getElementById("guest-name").value = "";
+                document.getElementById("phone").value = "";
+                document.getElementById("days").value = "";
+                loadRooms(); // refresh rooms
+            }
+        })
+        .catch(function() {
+            showMsg("book-msg", "Cannot connect to Java server.", false);
+        });
+    }
+
+    // 3. Load all bookings from Java
+    function loadBookings() {
+        fetch(BASE + "/bookings")
+            .then(function(res) { return res.json(); })
+            .then(function(data) {
+                var tbody = document.getElementById("bookings-body");
+                tbody.innerHTML = "";
+                if (data.length === 0) {
+                    tbody.innerHTML = "<tr><td colspan='7' style='color:#666;'>No bookings yet.</td></tr>";
+                    return;
+                }
+                for (var i = 0; i < data.length; i++) {
+                    var b = data[i];
+                    tbody.innerHTML +=
+                        "<tr>" +
+                        "<td>" + b.bookingId + "</td>" +
+                        "<td>" + b.guestName + "</td>" +
+                        "<td>" + b.phone + "</td>" +
+                        "<td>" + b.roomNumber + "</td>" +
+                        "<td>" + b.roomType + "</td>" +
+                        "<td>" + b.daysStayed + "</td>" +
+                        "<td><strong>Rs." + b.totalBill + "</strong></td>" +
+                        "</tr>";
+                }
+            })
+            .catch(function() {
+                document.getElementById("bookings-body").innerHTML =
+                    "<tr><td colspan='7' style='color:red;'>Cannot connect to Java server.</td></tr>";
+            });
+    }
+
+    // 4. Generate bill for a booking ID
+    function generateBill() {
+        var id = document.getElementById("bill-id").value;
+        if (id === "" || id <= 0) {
+            showMsg("bill-msg", "Enter a valid Booking ID.", false); return;
+        }
+        fetch(BASE + "/bill?bookingId=" + id)
+            .then(function(res) { return res.json(); })
+            .then(function(b) {
+                if (b.error) {
+                    showMsg("bill-msg", "Error: " + b.error, false);
+                } else {
+                    showMsg("bill-msg",
+                        "Guest: " + b.guestName +
+                        " | Room: " + b.roomNumber + " (" + b.roomType + ")" +
+                        " | Days: " + b.daysStayed +
+                        " | Total Bill: Rs." + b.totalBill, true);
+                }
+            })
+            .catch(function() {
+                showMsg("bill-msg", "Cannot connect to Java server.", false);
+            });
+    }
+
+    // 5. Checkout
+    function doCheckout() {
+        var id = document.getElementById("checkout-id").value;
+        if (id === "" || id <= 0) {
+            showMsg("checkout-msg", "Enter a valid Booking ID.", false); return;
+        }
+        fetch(BASE + "/checkout?bookingId=" + id, { method: "POST" })
+            .then(function(res) { return res.json(); })
+            .then(function(data) {
+                if (data.error) {
+                    showMsg("checkout-msg", "Error: " + data.error, false);
+                } else {
+                    showMsg("checkout-msg", "Checkout successful! Room is now available.", true);
+                    document.getElementById("checkout-id").value = "";
+                    loadRooms(); // refresh rooms
+                }
+            })
+            .catch(function() {
+                showMsg("checkout-msg", "Cannot connect to Java server.", false);
+            });
+    }
+
+    // Auto load rooms when page opens
+    window.onload = function() { loadRooms(); };
+</script>
+
+</body>
+</html>
